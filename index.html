@@ -1615,11 +1615,17 @@
             
             let baseBalance = loan.principal_amount;
             let baseTotalInterest = 0;
-            while (baseBalance > 0.01) {
+            let baseMonthIdx = 1;
+            while (baseBalance > 0.01 && baseMonthIdx <= 600) {
                 const interest = baseBalance * monthlyRate;
-                const principal = Math.min(baseBalance, emi - interest);
-                baseBalance -= principal;
+                let principal = emi - interest;
+                if (principal <= 0) {
+                    break;
+                }
+                const paid = Math.min(baseBalance, principal);
+                baseBalance -= paid;
                 baseTotalInterest += interest;
+                baseMonthIdx++;
             }
             
             while (balance > 0.01 && monthIdx <= 600) {
@@ -1630,6 +1636,9 @@
                 
                 let prepayment = prepayMap[monthStr] || 0;
                 let actualPaidPrincipal = principal + prepayment;
+                if (actualPaidPrincipal <= 0) {
+                    break;
+                }
                 if (actualPaidPrincipal > balance) {
                     actualPaidPrincipal = balance;
                     prepayment = Math.max(0, balance - principal);
