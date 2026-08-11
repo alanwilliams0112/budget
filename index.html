@@ -510,8 +510,18 @@
         /* Budget progress bars */
         .budgets-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(1, 1fr);
             gap: 20px;
+        }
+        @media (min-width: 640px) {
+            .budgets-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (min-width: 1024px) {
+            .budgets-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
         }
         .budget-progress-card {
             background: var(--bg-card);
@@ -751,7 +761,102 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+
+        /* Login Overlay Styles */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(16px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        .login-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .login-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        .login-logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
+            margin-bottom: 8px;
+        }
+        .login-logo i {
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .google-btn {
+            background: #fff;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .google-btn:hover {
+            background: #f9fafb;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        .guest-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+        .guest-btn:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
     </style>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -759,6 +864,47 @@
     <div class="loading-screen" id="loadingScreen">
         <div class="spinner"></div>
         <h3 style="font-family: var(--font-display); font-weight: 600; letter-spacing: 0.5px;">Initializing Finance Overview...</h3>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <div class="login-logo">
+                <i data-lucide="wallet"></i>
+            </div>
+            <div>
+                <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 8px;">Finance Overview</h2>
+                <p style="color: var(--text-secondary); font-size: 14px; max-width: 320px; margin: 0 auto;">Simulate loans, track budgets, and manage your wealth securely with Google Drive cloud synchronization.</p>
+            </div>
+            
+            <div style="width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: 8px;">
+                <button class="google-btn" onclick="loginWithGoogle()">
+                    <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink: 0;">
+                        <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/>
+                        <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.93 5.482 18 9 18z" fill="#34A853"/>
+                        <path d="M3.964 10.707a4.935 4.935 0 0 1-.258-1.707c0-.593.102-1.17.258-1.707V4.961H.957A8.977 8.977 0 0 0 0 9c0 1.487.362 2.91 1.002 4.17l2.962-2.463z" fill="#FBBC05"/>
+                        <path d="M9 3.58c1.32 0 2.508.454 3.44 1.346l2.582-2.58C13.463.896 11.426 0 9 0 5.482 0 2.438 2.07 1.002 5.039l2.962 2.332C4.672 5.164 6.656 3.58 9 3.58z" fill="#EA4335"/>
+                    </svg>
+                    <span>Sign in with Google</span>
+                </button>
+                <button class="guest-btn" onclick="loginAsGuest()">
+                    <span>Continue as Guest</span>
+                </button>
+            </div>
+            
+            <div style="width: 100%; margin-top: 4px;">
+                <a href="#" onclick="toggleClientConfig(event)" style="font-size: 11px; color: var(--primary); text-decoration: none; display: block; margin-bottom: 4px;">Configure Custom Client ID</a>
+                <div id="clientConfigArea" style="display: none; flex-direction: column; gap: 8px; margin-top: 8px; text-align: left; width: 100%;">
+                    <label style="font-size: 10px; color: var(--text-secondary);">Google OAuth Client ID</label>
+                    <input type="text" id="customClientId" class="form-control" style="font-size: 11px; padding: 6px 10px; height: auto;" placeholder="e.g. 123456-abcde.apps.googleusercontent.com">
+                    <button type="button" class="btn btn-secondary" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="saveCustomClientId()">Save and Apply</button>
+                </div>
+            </div>
+            
+            <div style="font-size: 11px; color: var(--text-secondary);">
+                Guest mode stores data locally on this browser.
+            </div>
+        </div>
     </div>
 
     <!-- Sidebar Navigation -->
@@ -791,8 +937,8 @@
             </li>
             <li>
                 <a class="nav-link" onclick="switchView('loans')">
-                    <i data-lucide="home"></i>
-                    <span>Home Loan</span>
+                    <i data-lucide="landmark"></i>
+                    <span>Loans</span>
                 </a>
             </li>
             <li>
@@ -805,12 +951,22 @@
 
         <div class="sidebar-footer">
             <div class="user-info">
-                <div class="user-avatar">A</div>
-                <div class="user-details">
-                    <h4>Alan</h4>
-                    <p>Developer Account</p>
+                <div class="user-avatar" id="userAvatar">G</div>
+                <div class="user-details" style="min-width: 0;">
+                    <h4 id="userName" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">Guest User</h4>
+                    <p id="userEmail" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; font-size: 11px; color: var(--text-secondary);">Local Storage</p>
                 </div>
             </div>
+            
+            <!-- Cloud Sync Status Badge -->
+            <div id="cloudSyncStatus" style="display: none; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 12px; color: var(--text-secondary); background: rgba(255,255,255,0.02); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%;">
+                <span id="syncDot" style="width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block;"></span>
+                <span id="syncText">Synced with Drive</span>
+                <button onclick="syncToGoogleDrive()" style="background: none; border: none; padding: 2px; cursor: pointer; color: var(--primary); display: flex; align-items: center; margin-left: auto;" title="Force Sync">
+                    <i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i>
+                </button>
+            </div>
+            
             <div style="display: flex; gap: 8px; margin-bottom: 8px; width: 100%;">
                 <button class="sidebar-btn" style="flex: 1; justify-content: center; padding: 8px;" onclick="exportDatabaseBackup()">
                     <i data-lucide="download" style="width: 14px; height: 14px; margin-right: 4px;"></i>
@@ -822,10 +978,16 @@
                 </button>
                 <input type="file" id="backupFileInput" accept=".json" style="display: none;" onchange="importDatabaseBackup(event)">
             </div>
-            <button class="sidebar-btn" style="color: var(--danger); width: 100%;" onclick="clearDatabase()">
-                <i data-lucide="trash-2"></i>
-                <span>Clear All Data</span>
-            </button>
+            
+            <div style="display: flex; gap: 8px; width: 100%;">
+                <button class="sidebar-btn" style="color: var(--danger); flex-grow: 1;" onclick="clearDatabase()">
+                    <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                    <span>Clear Data</span>
+                </button>
+                <button class="sidebar-btn" style="color: var(--text-secondary); width: auto; padding: 8px; justify-content: center;" onclick="logoutSession()" title="Logout / Switch Account">
+                    <i data-lucide="log-out" style="width: 14px; height: 14px;"></i>
+                </button>
+            </div>
         </div>
     </aside>
 
@@ -844,7 +1006,7 @@
 
             <!-- Core metrics cards -->
             <div class="metrics-grid">
-                <div class="metric-card">
+                <div class="metric-card" style="cursor: pointer;" onclick="showCalculationModal('income')">
                     <div class="metric-info">
                         <h5>Monthly Income</h5>
                         <h2 id="mIncome">₹0</h2>
@@ -854,7 +1016,7 @@
                         <i data-lucide="wallet"></i>
                     </div>
                 </div>
-                <div class="metric-card">
+                <div class="metric-card" style="cursor: pointer;" onclick="showCalculationModal('expense')">
                     <div class="metric-info">
                         <h5>Monthly Expenses</h5>
                         <h2 id="mExpenses">₹0</h2>
@@ -864,7 +1026,7 @@
                         <i data-lucide="credit-card"></i>
                     </div>
                 </div>
-                <div class="metric-card">
+                <div class="metric-card" style="cursor: pointer;" onclick="showCalculationModal('savings')">
                     <div class="metric-info">
                         <h5>Monthly Savings Rate</h5>
                         <h2 id="mSavingsRate">0%</h2>
@@ -874,7 +1036,7 @@
                         <i data-lucide="banknote"></i>
                     </div>
                 </div>
-                <div class="metric-card">
+                <div class="metric-card" style="cursor: pointer;" onclick="showCalculationModal('networth')">
                     <div class="metric-info">
                         <h5>Current Net Worth</h5>
                         <h2 id="mNetWorth">₹0</h2>
@@ -947,7 +1109,7 @@
                         <i data-lucide="file-text"></i>
                         <span>Import Summary</span>
                     </button>
-                    <button class="btn" onclick="openModal('transactionModal')">
+                    <button class="btn" onclick="openAddTransactionModal()">
                         <i data-lucide="plus"></i>
                         <span>Add Transaction</span>
                     </button>
@@ -1006,53 +1168,54 @@
                     <h1>Investment Portfolio</h1>
                     <p>Track your RDs, SIPs, FDs, and Mutual Funds</p>
                 </div>
-                <button class="btn" onclick="openModal('investmentModal')">
+                <button class="btn" onclick="openAddInvestmentModal()">
                     <i data-lucide="plus"></i>
                     <span>Add Investment</span>
                 </button>
             </div>
 
-            <div class="charts-row-2" style="margin-bottom: 24px;">
-                <div class="chart-card">
-                    <div class="chart-card-title">
-                        <h3>Investment Calculator</h3>
-                    </div>
-                    <div class="form-group">
-                        <label>Investment Type</label>
-                        <select id="calcType" class="form-control" onchange="runCalc()">
-                            <option value="RD">Recurring Deposit (RD)</option>
-                            <option value="SIP">Systematic Investment Plan (SIP)</option>
-                            <option value="FD">Fixed Deposit (FD / Lump Sum)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label id="calcAmtLabel">Monthly Contribution (₹)</label>
-                        <input type="number" id="calcAmt" class="form-control" value="5000" oninput="runCalc()">
-                    </div>
-                    <div class="form-group">
-                        <label>Annual Interest Rate (%)</label>
-                        <input type="number" id="calcRate" class="form-control" value="7.0" step="0.1" oninput="runCalc()">
-                    </div>
-                    <div class="form-group">
-                        <label>Tenure (Months)</label>
-                        <input type="number" id="calcMonths" class="form-control" value="60" oninput="runCalc()">
+            <!-- Compact Investment Calculator -->
+            <div class="chart-card" style="max-width: 750px; margin: 0 auto 24px auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; padding: 20px;">
+                <!-- Left: inputs -->
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 12px;">Investment Calculator</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label style="font-size: 11px;">Investment Type</label>
+                            <select id="calcType" class="form-control" style="padding: 6px 10px; font-size: 12px; height: 34px;" onchange="runCalc()">
+                                <option value="RD">Recurring Deposit (RD)</option>
+                                <option value="SIP">Systematic Investment Plan (SIP)</option>
+                                <option value="FD">Fixed Deposit (FD / Lump Sum)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label style="font-size: 11px;" id="calcAmtLabel">Monthly Contribution (₹)</label>
+                            <input type="number" id="calcAmt" class="form-control" style="padding: 6px 10px; font-size: 12px; height: 34px;" value="5000" oninput="runCalc()">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label style="font-size: 11px;">Annual Interest (%)</label>
+                            <input type="number" id="calcRate" class="form-control" style="padding: 6px 10px; font-size: 12px; height: 34px;" value="7.0" step="0.1" oninput="runCalc()">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label style="font-size: 11px;">Tenure (Months)</label>
+                            <input type="number" id="calcMonths" class="form-control" style="padding: 6px 10px; font-size: 12px; height: 34px;" value="60" oninput="runCalc()">
+                        </div>
                     </div>
                 </div>
-                <div class="chart-card" style="display: flex; flex-direction: column; justify-content: center; padding: 32px;">
-                    <h4 style="color: var(--text-secondary); text-transform: uppercase; font-size: 12px; margin-bottom: 12px; letter-spacing: 0.5px;">Calculator Summary</h4>
-                    <h1 style="font-family: var(--font-display); font-size: 36px; font-weight: 700; margin-bottom: 8px;" id="calcTotalResult">₹0</h1>
-                    <p style="color: var(--success); font-weight: 600; font-size: 14px; margin-bottom: 20px;">
-                        Expected Maturity Value
-                    </p>
+                
+                <!-- Right: results -->
+                <div style="display: flex; flex-direction: column; justify-content: center; border-left: 1px solid var(--border-color); padding-left: 24px;">
+                    <span style="color: var(--text-secondary); text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; font-weight: 600;">Expected Maturity Value</span>
+                    <h2 style="font-family: var(--font-display); font-size: 26px; font-weight: 700; color: #fff; margin: 4px 0 10px 0;" id="calcTotalResult">₹0</h2>
                     
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 12px;">
                         <div>
-                            <span style="color: var(--text-secondary); font-size: 12px;">Total Invested</span>
-                            <h3 style="font-family: var(--font-display); font-weight: 600;" id="calcInvested">₹0</h3>
+                            <span style="color: var(--text-secondary); font-size: 11px;">Total Invested</span>
+                            <h4 style="font-family: var(--font-display); font-size: 14px; font-weight: 600; color: #fff; margin: 2px 0 0 0;" id="calcInvested">₹0</h4>
                         </div>
                         <div>
-                            <span style="color: var(--text-secondary); font-size: 12px;">Interest Earned</span>
-                            <h3 style="font-family: var(--font-display); font-weight: 600; color: var(--success);" id="calcInterest">₹0</h3>
+                            <span style="color: var(--text-secondary); font-size: 11px;">Interest Earned</span>
+                            <h4 style="font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--success); margin: 2px 0 0 0;" id="calcInterest">₹0</h4>
                         </div>
                     </div>
                 </div>
@@ -1085,23 +1248,38 @@
         <!-- LOANS VIEW -->
         <div id="loansView" class="view-content">
             <div class="view-header">
-                <div class="view-title">
-                    <h1 id="loanTitleDisplay">SBI Home Loan Tracker</h1>
-                    <p>Simulate payoffs, prepayments, and outstanding balances</p>
+                <div class="view-title" style="display: flex; align-items: center; gap: 16px; min-width: 0;">
+                    <h1 id="loanTitleDisplay" style="margin: 0; white-space: nowrap;">SBI Home Loan</h1>
+                    <select id="activeLoanSelector" class="month-selector" style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: 600; display: none;" onchange="changeActiveLoan()"></select>
                 </div>
-                <div style="display: flex; gap: 12px;">
+                <div style="display: flex; gap: 12px; align-items: center;">
                     <button class="btn btn-secondary" onclick="openEditLoanModal()">
                         <i data-lucide="edit-3"></i>
-                        <span>Edit Loan Details</span>
+                        <span id="editLoanBtnText">Edit Details</span>
                     </button>
-                    <button class="btn" onclick="openModal('prepaymentModal')">
+                    <button class="btn btn-secondary" id="btnDeleteLoan" style="color: var(--danger); border-color: rgba(239,68,68,0.2); background: rgba(239,68,68,0.05);" onclick="deleteActiveLoan()">
+                        <i data-lucide="trash-2"></i>
+                        <span>Delete</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="openAddNewLoanModal()">
+                        <i data-lucide="plus"></i>
+                        <span>Add New Loan</span>
+                    </button>
+                    <button class="btn" id="btnRecordPrepayment" onclick="openModal('prepaymentModal')">
                         <i data-lucide="plus"></i>
                         <span>Record Prepayment</span>
                     </button>
                 </div>
             </div>
 
-            <div class="loan-split" style="margin-bottom: 24px;">
+            <!-- Empty state element -->
+            <div id="noLoanMessage" style="display: none; padding: 40px; text-align: center; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); margin-top: 24px;">
+                <h3 style="font-family: var(--font-display); font-size: 18px; font-weight: 600; color: #fff;">No Active Loan Configured</h3>
+                <p style="color: var(--text-secondary); margin-top: 10px; margin-bottom: 20px; font-size: 14px;">Please click the button below to configure your home loan and begin tracking payoffs and prepayments.</p>
+                <button class="btn" onclick="openEditLoanModal()"><i data-lucide="plus" style="margin-right: 6px;"></i>Add Loan Details</button>
+            </div>
+
+            <div id="loanContentWrapper" class="loan-split" style="margin-bottom: 24px;">
                 <div class="chart-card" style="display: flex; flex-direction: column; gap: 20px;">
                     <div class="chart-card-title">
                         <h3>Loan Status</h3>
@@ -1162,6 +1340,7 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
 
         <!-- BUDGETS VIEW -->
@@ -1185,14 +1364,23 @@
     <div class="modal-overlay" id="transactionModal">
         <div class="modal-box">
             <div class="modal-header">
-                <h3>Add New Transaction</h3>
+                <h3 id="transactionModalTitle">Add New Transaction</h3>
                 <button class="modal-close" onclick="closeModal('transactionModal')"><i data-lucide="x"></i></button>
             </div>
             <div class="modal-body">
                 <form id="transactionForm" onsubmit="saveTransaction(event)">
+                    <input type="hidden" id="txFormId">
                     <div class="form-group">
                         <label>Date</label>
                         <input type="date" id="txDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Transaction Type</label>
+                        <select id="txType" class="form-control">
+                            <option value="Expense">Expense (Outflow)</option>
+                            <option value="Income">Income (Inflow)</option>
+                            <option value="Savings">Savings (SIP, Deposits, RD, MF, etc.)</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label>Category</label>
@@ -1275,11 +1463,12 @@
     <div class="modal-overlay" id="investmentModal">
         <div class="modal-box">
             <div class="modal-header">
-                <h3>Add Investment Portfolio</h3>
+                <h3 id="investmentModalTitle">Add Investment Portfolio</h3>
                 <button class="modal-close" onclick="closeModal('investmentModal')"><i data-lucide="x"></i></button>
             </div>
             <div class="modal-body">
                 <form id="investmentForm" onsubmit="saveInvestment(event)">
+                    <input type="hidden" id="invFormId">
                     <div class="form-group">
                         <label>Investment Name</label>
                         <input type="text" id="invName" class="form-control" placeholder="e.g. Parag Parikh Flexi Cap SIP" required>
@@ -1364,19 +1553,19 @@
                     </div>
                     <div class="form-group">
                         <label>Principal Amount (₹)</label>
-                        <input type="number" id="loanFormPrincipal" class="form-control" required>
+                        <input type="number" id="loanFormPrincipal" class="form-control" oninput="updateCalculatedEmi()" required>
                     </div>
                     <div class="form-group">
                         <label>Interest Rate (% p.a.)</label>
-                        <input type="number" id="loanFormRate" class="form-control" step="0.01" required>
+                        <input type="number" id="loanFormRate" class="form-control" step="0.01" oninput="updateCalculatedEmi()" required>
                     </div>
                     <div class="form-group">
-                        <label>Scheduled EMI (₹)</label>
-                        <input type="number" id="loanFormEmi" class="form-control" required>
+                        <label>Scheduled EMI (₹) <span style="font-size: 11px; font-weight: normal; color: var(--text-secondary);">(Calculated)</span></label>
+                        <input type="number" id="loanFormEmi" class="form-control" readonly style="background: rgba(255,255,255,0.05); color: var(--text-secondary); cursor: not-allowed;">
                     </div>
                     <div class="form-group">
                         <label>Tenure (Months)</label>
-                        <input type="number" id="loanFormTenure" class="form-control" required>
+                        <input type="number" id="loanFormTenure" class="form-control" oninput="updateCalculatedEmi()" required>
                     </div>
                     <div class="form-group">
                         <label>Start Date</label>
@@ -1414,6 +1603,41 @@
                         <button type="submit" class="btn">Update</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- CALCULATION BREAKDOWN MODAL -->
+    <div class="modal-overlay" id="calculationModal">
+        <div class="modal-box" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3 id="calcModalTitle">Calculation Breakdown</h3>
+                <button class="modal-close" onclick="closeModal('calculationModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+                    <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 13px;">Formula:</h4>
+                    <p id="calcModalFormula" style="font-family: monospace; font-size: 13px; color: #fff; line-height: 1.4;"></p>
+                    <h4 style="color: var(--primary); margin-top: 16px; margin-bottom: 8px; font-size: 13px;">Step-by-step Calculation:</h4>
+                    <p id="calcModalSteps" style="font-size: 13px; line-height: 1.6;"></p>
+                </div>
+                <h4 style="margin-bottom: 10px; font-size: 14px;" id="calcModalDataTitle">Contributing Records</h4>
+                <div style="max-height: 250px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(0,0,0,0.15);">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.3); color: #fff;">
+                                <th style="padding: 8px; text-align: left;">Date</th>
+                                <th style="padding: 8px; text-align: left;">Category</th>
+                                <th style="padding: 8px; text-align: left;">Account</th>
+                                <th style="padding: 8px; text-align: left;">Note</th>
+                                <th style="padding: 8px; text-align: right;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calcModalTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -1458,8 +1682,290 @@
             }
             return parsed;
         }
+        // --- GOOGLE SSO & DRIVE CLOUD SYNC ---
+        let tokenClient = null;
+        let googleAccessToken = null;
+        let driveSyncTimeout = null;
+
+        function initGoogleDriveAuth() {
+            const clientId = localStorage.getItem('sf_google_client_id') || '104193563914-7r0c0u28k87v8bnd43d0igp7k5rklsk8.apps.googleusercontent.com';
+            try {
+                tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: clientId,
+                    scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+                    callback: async (tokenResponse) => {
+                        if (tokenResponse.error !== undefined) {
+                            throw tokenResponse;
+                        }
+                        googleAccessToken = tokenResponse.access_token;
+                        
+                        // Fetch profile info
+                        const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                            headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+                        });
+                        const profile = await profileRes.json();
+                        
+                        const session = {
+                            user_type: 'google',
+                            access_token: googleAccessToken,
+                            email: profile.email,
+                            name: profile.name,
+                            picture: profile.picture,
+                            expires_at: Date.now() + (tokenResponse.expires_in * 1000)
+                        };
+                        localStorage.setItem('sf_session', JSON.stringify(session));
+                        applySessionUI(session);
+                        
+                        // Sync database from Google Drive
+                        await syncFromGoogleDrive();
+                        
+                        // Dismiss login screen and refresh views
+                        document.getElementById('loginOverlay').classList.add('hidden');
+                        await refreshAllViews();
+                    }
+                });
+            } catch (err) {
+                console.error("GIS client load error:", err);
+            }
+        }
+
+        function toggleClientConfig(event) {
+            event.preventDefault();
+            const area = document.getElementById('clientConfigArea');
+            if (area.style.display === 'none') {
+                area.style.display = 'flex';
+                document.getElementById('customClientId').value = localStorage.getItem('sf_google_client_id') || '';
+            } else {
+                area.style.display = 'none';
+            }
+        }
+
+        function saveCustomClientId() {
+            const idVal = document.getElementById('customClientId').value.trim();
+            if (idVal) {
+                localStorage.setItem('sf_google_client_id', idVal);
+                alert("Custom Google Client ID saved and applied! Re-initializing auth client.");
+                initGoogleDriveAuth();
+                document.getElementById('clientConfigArea').style.display = 'none';
+            } else {
+                localStorage.removeItem('sf_google_client_id');
+                alert("Reset to default Google Client ID.");
+                initGoogleDriveAuth();
+            }
+        }
+
+        function loginWithGoogle() {
+            if (!tokenClient) {
+                initGoogleDriveAuth();
+            }
+            if (tokenClient) {
+                tokenClient.requestAccessToken({ prompt: 'consent' });
+            } else {
+                alert("Google Sign-In client is initializing. Please try again in 2 seconds.");
+            }
+        }
+
+        function loginAsGuest() {
+            const session = {
+                user_type: 'guest',
+                name: 'Guest User',
+                email: 'Local Storage'
+            };
+            localStorage.setItem('sf_session', JSON.stringify(session));
+            applySessionUI(session);
+            document.getElementById('loginOverlay').classList.add('hidden');
+            refreshAllViews();
+        }
+
+        function logoutSession() {
+            if (confirm("Are you sure you want to log out? Guest users will keep local data. Google users will disconnect cloud sync.")) {
+                localStorage.removeItem('sf_session');
+                window.location.reload();
+            }
+        }
+
+        function applySessionUI(session) {
+            if (!session) return;
+            document.getElementById('userName').innerText = session.name || 'Guest User';
+            document.getElementById('userEmail').innerText = session.email || 'Local Storage';
+            
+            const avatarEl = document.getElementById('userAvatar');
+            if (session.picture) {
+                avatarEl.innerHTML = `<img src="${session.picture}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+            } else {
+                avatarEl.innerText = (session.name || 'G').charAt(0).toUpperCase();
+            }
+            
+            const syncStatus = document.getElementById('cloudSyncStatus');
+            if (session.user_type === 'google') {
+                syncStatus.style.display = 'flex';
+                googleAccessToken = session.access_token;
+            } else {
+                syncStatus.style.display = 'none';
+                googleAccessToken = null;
+            }
+        }
+
+        async function checkGoogleTokenExpiry() {
+            const sessionStr = localStorage.getItem('sf_session');
+            if (!sessionStr) return false;
+            const session = JSON.parse(sessionStr);
+            if (session.user_type !== 'google') return true;
+            
+            if (Date.now() > session.expires_at) {
+                console.log("Access token expired. Re-authorizing silently...");
+                const clientId = localStorage.getItem('sf_google_client_id') || '104193563914-7r0c0u28k87v8bnd43d0igp7k5rklsk8.apps.googleusercontent.com';
+                return new Promise((resolve) => {
+                    tokenClient = google.accounts.oauth2.initTokenClient({
+                        client_id: clientId,
+                        scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+                        callback: (tokenResponse) => {
+                            if (tokenResponse.error) {
+                                resolve(false);
+                            } else {
+                                googleAccessToken = tokenResponse.access_token;
+                                session.access_token = googleAccessToken;
+                                session.expires_at = Date.now() + (tokenResponse.expires_in * 1000);
+                                localStorage.setItem('sf_session', JSON.stringify(session));
+                                applySessionUI(session);
+                                resolve(true);
+                            }
+                        }
+                    });
+                    tokenClient.requestAccessToken({ prompt: '' });
+                });
+            }
+            return true;
+        }
+
+        async function syncFromGoogleDrive() {
+            if (!googleAccessToken) return false;
+            try {
+                const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='finance_overview_backup.json' and trashed=false`, {
+                    headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+                });
+                const data = await res.json();
+                
+                if (data.files && data.files.length > 0) {
+                    const fileId = data.files[0].id;
+                    const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+                        headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+                    });
+                    const dbBackup = await fileRes.json();
+                    
+                    if (dbBackup) {
+                        if (dbBackup.sf_transactions) localStorage.setItem('sf_transactions', JSON.stringify(dbBackup.sf_transactions));
+                        if (dbBackup.sf_loans) localStorage.setItem('sf_loans', JSON.stringify(dbBackup.sf_loans));
+                        if (dbBackup.sf_prepayments) localStorage.setItem('sf_prepayments', JSON.stringify(dbBackup.sf_prepayments));
+                        if (dbBackup.sf_investments) localStorage.setItem('sf_investments', JSON.stringify(dbBackup.sf_investments));
+                        if (dbBackup.sf_budgets) localStorage.setItem('sf_budgets', JSON.stringify(dbBackup.sf_budgets));
+                        
+                        console.log("Database successfully synced from Google Drive.");
+                        document.getElementById('syncDot').style.background = 'var(--success)';
+                        document.getElementById('syncText').innerText = 'Synced with Drive';
+                        return true;
+                    }
+                } else {
+                    await syncToGoogleDrive();
+                }
+            } catch (err) {
+                console.error("Error syncing from Google Drive:", err);
+                document.getElementById('syncDot').style.background = 'var(--danger)';
+                document.getElementById('syncText').innerText = 'Sync failed';
+            }
+            return false;
+        }
+
+        async function syncToGoogleDrive() {
+            if (!googleAccessToken) return;
+            
+            document.getElementById('syncDot').style.background = 'var(--warning)';
+            document.getElementById('syncText').innerText = 'Syncing...';
+            
+            try {
+                const backup = {
+                    sf_transactions: JSON.parse(localStorage.getItem('sf_transactions') || '[]'),
+                    sf_loans: JSON.parse(localStorage.getItem('sf_loans') || '[]'),
+                    sf_prepayments: JSON.parse(localStorage.getItem('sf_prepayments') || '[]'),
+                    sf_investments: JSON.parse(localStorage.getItem('sf_investments') || '[]'),
+                    sf_budgets: JSON.parse(localStorage.getItem('sf_budgets') || '[]')
+                };
+                const fileContent = JSON.stringify(backup, null, 2);
+                
+                const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='finance_overview_backup.json' and trashed=false`, {
+                    headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+                });
+                const searchData = await res.json();
+                
+                let fileId = null;
+                if (searchData.files && searchData.files.length > 0) {
+                    fileId = searchData.files[0].id;
+                } else {
+                    const metaRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${googleAccessToken}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            name: 'finance_overview_backup.json',
+                            mimeType: 'application/json'
+                        })
+                    });
+                    const metaData = await metaRes.json();
+                    fileId = metaData.id;
+                }
+                
+                const uploadRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `Bearer ${googleAccessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: fileContent
+                });
+                
+                if (uploadRes.ok) {
+                    console.log("Database successfully synced to Google Drive.");
+                    document.getElementById('syncDot').style.background = 'var(--success)';
+                    document.getElementById('syncText').innerText = 'Synced with Drive';
+                } else {
+                    throw new Error("Drive upload failed");
+                }
+            } catch (err) {
+                console.error("Error syncing to Google Drive:", err);
+                document.getElementById('syncDot').style.background = 'var(--danger)';
+                document.getElementById('syncText').innerText = 'Sync failed';
+            }
+        }
+
+        function triggerDriveAutoSync() {
+            const sessionStr = localStorage.getItem('sf_session');
+            if (!sessionStr) return;
+            const session = JSON.parse(sessionStr);
+            if (session.user_type !== 'google') return;
+            
+            if (driveSyncTimeout) clearTimeout(driveSyncTimeout);
+            driveSyncTimeout = setTimeout(async () => {
+                const isValid = await checkGoogleTokenExpiry();
+                if (isValid) {
+                    await syncToGoogleDrive();
+                }
+            }, 2000);
+        }
+
+        async function refreshAllViews() {
+            await loadDashboardData();
+            await loadTransactionsData();
+            await loadInvestmentsData();
+            await loadLoansData();
+            await loadBudgetsData();
+            await loadCategoryDatalist();
+        }
+
         function setDb(key, val) {
             localStorage.setItem(key, JSON.stringify(val));
+            triggerDriveAutoSync();
         }
 
         // Generate mock data if empty
@@ -1686,18 +2192,22 @@
         function getLoanBalanceAsOf(monthStr) {
             const loans = getDb('sf_loans');
             if (loans.length === 0) return 0;
-            const loan = loans[0];
             const prepayments = getDb('sf_prepayments');
-            const { schedule } = calculateAmortizationSchedule(loan, prepayments);
-            let balance = loan.principal_amount;
-            for (let i = 0; i < schedule.length; i++) {
-                if (schedule[i].month <= monthStr) {
-                    balance = schedule[i].remaining_balance;
-                } else {
-                    break;
+            let totalBalance = 0;
+            
+            loans.forEach(loan => {
+                const { schedule } = calculateAmortizationSchedule(loan, prepayments);
+                let balance = loan.principal_amount;
+                for (let i = 0; i < schedule.length; i++) {
+                    if (schedule[i].month <= monthStr) {
+                        balance = schedule[i].remaining_balance;
+                    } else {
+                        break;
+                    }
                 }
-            }
-            return balance;
+                totalBalance += balance;
+            });
+            return totalBalance;
         }
 
         // Backup and Restore helpers
@@ -1777,27 +2287,38 @@
                 
                 let total_income = 0;
                 let total_expense = 0;
+                let total_savings = 0;
                 let monthly_investments = 0;
                 
                 filtered.forEach(t => {
-                    if (t.amount > 0) total_income += t.amount;
-                    else {
-                        const absAmt = Math.abs(t.amount);
-                        total_expense += absAmt;
-                        if (t.category === 'Investments') {
-                            monthly_investments += absAmt;
-                        }
+                    const isSavings = t.type === 'Savings' || (!t.type && t.amount < 0 && ['Investments', 'Savings', 'SIP', 'RD', 'Mutual Fund'].includes(t.category));
+                    const isIncome = t.type === 'Income' || (!t.type && t.amount > 0);
+                    const isExpense = t.type === 'Expense' || (!t.type && t.amount < 0 && !['Investments', 'Savings', 'SIP', 'RD', 'Mutual Fund'].includes(t.category));
+                    
+                    if (isIncome) {
+                        total_income += t.amount;
+                    } else if (isExpense) {
+                        total_expense += Math.abs(t.amount);
+                    } else if (isSavings) {
+                        total_savings += Math.abs(t.amount);
+                        monthly_investments += Math.abs(t.amount);
                     }
                 });
                 
-                const savings_rate = total_income > 0 ? ((total_income - total_expense) / total_income) * 100 : 0;
-                const cash_flow = total_income - total_expense;
+                const savings_rate = total_income > 0 ? (total_savings / total_income) * 100 : 0;
+                const cash_flow = total_income - total_expense - total_savings;
                 
                 const allTxs = transactions.filter(t => t.date <= `${month}-31`);
-                let cumulative_savings = 0;
-                allTxs.forEach(t => cumulative_savings += t.amount);
+                let cumulative_incomes = 0;
+                let cumulative_expenses = 0;
+                allTxs.forEach(t => {
+                    const isIncome = t.type === 'Income' || (!t.type && t.amount > 0);
+                    const isExpense = t.type === 'Expense' || (!t.type && t.amount < 0 && !['Investments', 'Savings', 'SIP', 'RD', 'Mutual Fund'].includes(t.category));
+                    if (isIncome) cumulative_incomes += t.amount;
+                    else if (isExpense) cumulative_expenses += Math.abs(t.amount);
+                });
                 
-                const total_assets = 2700000.0 + cumulative_savings;
+                const total_assets = cumulative_incomes - cumulative_expenses;
                 const total_liabilities = getLoanBalanceAsOf(month);
                 const net_worth = total_assets - total_liabilities;
                 
@@ -1817,8 +2338,10 @@
                     let inc = 0, exp = 0;
                     transactions.forEach(t => {
                         if (t.date.startsWith(mKey)) {
-                            if (t.amount > 0) inc += t.amount;
-                            else exp += Math.abs(t.amount);
+                            const isIncome = t.type === 'Income' || (!t.type && t.amount > 0);
+                            const isExpense = t.type === 'Expense' || (!t.type && t.amount < 0 && !['Investments', 'Savings', 'SIP', 'RD', 'Mutual Fund'].includes(t.category));
+                            if (isIncome) inc += t.amount;
+                            else if (isExpense) exp += Math.abs(t.amount);
                         }
                     });
                     trends.push({ month: mKey, income: inc, expense: exp });
@@ -2024,6 +2547,20 @@
                 return { success: true };
             }
 
+            // --- DELETE /api/loans/<id> ---
+            if (path.startsWith('/api/loans/') && !path.endsWith('/schedule') && !path.endsWith('/prepay') && method === 'DELETE') {
+                const loanId = parseInt(path.split('/')[3]);
+                let loans = getDb('sf_loans');
+                loans = loans.filter(l => l.id !== loanId);
+                setDb('sf_loans', loans);
+                
+                let prepayments = getDb('sf_prepayments');
+                prepayments = prepayments.filter(p => p.loan_id !== loanId);
+                setDb('sf_prepayments', prepayments);
+                
+                return { success: true };
+            }
+
             // --- GET /api/loans/<id>/schedule ---
             if (path.startsWith('/api/loans/') && path.endsWith('/schedule') && method === 'GET') {
                 const loanId = parseInt(path.split('/')[3]);
@@ -2106,7 +2643,7 @@
         }
 
         // On document ready
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             // Set current month in month picker selectors
             const now = new Date();
             const year = now.getFullYear();
@@ -2124,13 +2661,53 @@
             // Render lucide icons
             lucide.createIcons();
 
+            // Session check
+            const sessionStr = localStorage.getItem('sf_session');
+            if (sessionStr) {
+                const session = JSON.parse(sessionStr);
+                applySessionUI(session);
+                
+                // If Google User, perform silent refresh check & sync from Drive
+                if (session.user_type === 'google') {
+                    setTimeout(() => {
+                        try {
+                            if (window.google) initGoogleDriveAuth();
+                        } catch (err) {
+                            console.error(err);
+                        }
+                    }, 1000);
+                    
+                    const isValid = await checkGoogleTokenExpiry();
+                    if (isValid) {
+                        try {
+                            document.getElementById('syncDot').style.background = 'var(--warning)';
+                            document.getElementById('syncText').innerText = 'Syncing...';
+                            await syncFromGoogleDrive();
+                        } catch (e) {
+                            console.error("Cloud sync failed on load:", e);
+                            document.getElementById('syncDot').style.background = 'var(--danger)';
+                            document.getElementById('syncText').innerText = 'Sync failed';
+                        }
+                    } else {
+                        localStorage.removeItem('sf_session');
+                        document.getElementById('loginOverlay').classList.remove('hidden');
+                    }
+                } else {
+                    document.getElementById('loginOverlay').classList.add('hidden');
+                }
+            } else {
+                document.getElementById('loginOverlay').classList.remove('hidden');
+                setTimeout(() => {
+                    try {
+                        if (window.google) initGoogleDriveAuth();
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }, 1000);
+            }
+
             // Load data
-            loadDashboardData();
-            loadTransactionsData();
-            loadInvestmentsData();
-            loadLoansData();
-            loadBudgetsData();
-            loadCategoryDatalist();
+            await refreshAllViews();
 
             runCalc();
 
@@ -2373,17 +2950,32 @@
             data.transactions.forEach(t => {
                 const tr = document.createElement('tr');
                 
-                const amtClass = t.amount > 0 ? 'amount-text amount-income' : 'amount-text amount-expense';
-                const prefix = t.amount > 0 ? '+' : '';
+                const deducedType = t.type || (t.amount > 0 ? 'Income' : (['Investments', 'Savings', 'SIP', 'RD', 'Mutual Fund'].includes(t.category) ? 'Savings' : 'Expense'));
+                
+                let typeBadge = '';
+                if (deducedType === 'Income') {
+                    typeBadge = `<span class="metric-badge success" style="margin-left: 6px;">Income</span>`;
+                } else if (deducedType === 'Savings') {
+                    typeBadge = `<span class="metric-badge info" style="background: rgba(59,130,246,0.1); color: #60a5fa; margin-left: 6px;">Savings</span>`;
+                } else {
+                    typeBadge = `<span class="metric-badge danger" style="margin-left: 6px;">Expense</span>`;
+                }
+                
+                const prefix = deducedType === 'Income' ? '+' : (deducedType === 'Savings' ? '' : '-');
+                const amtStyle = deducedType === 'Income' ? 'color: var(--success);' : (deducedType === 'Savings' ? 'color: #60a5fa;' : 'color: var(--danger);');
                 
                 tr.innerHTML = `
                     <td>${t.date}</td>
-                    <td><span class="metric-badge" style="background: rgba(255,255,255,0.05); color: #fff;">${t.category}</span></td>
+                    <td>
+                        <span class="metric-badge" style="background: rgba(255,255,255,0.05); color: #fff;">${t.category}</span>
+                        ${typeBadge}
+                    </td>
                     <td>${t.account}</td>
                     <td>${t.note || '-'}</td>
-                    <td style="text-align: right;" class="${amtClass}">${prefix}₹${formatNumber(Math.abs(t.amount), 2)}</td>
-                    <td style="text-align: center;">
-                        <button class="modal-close" onclick="deleteTransaction(${t.id})" style="color: var(--danger);"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i></button>
+                    <td style="text-align: right; ${amtStyle} font-weight: 600;" class="amount-text">${prefix}₹${formatNumber(Math.abs(t.amount), 2)}</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                        <button class="modal-close" onclick="openEditTransactionModal(${t.id})" style="color: var(--primary); margin-right: 8px; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; padding: 4px;"><i data-lucide="edit-3" style="width: 15px; height: 15px;"></i></button>
+                        <button class="modal-close" onclick="deleteTransaction(${t.id})" style="color: var(--danger); display: inline-flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; padding: 4px;"><i data-lucide="trash-2" style="width: 15px; height: 15px;"></i></button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -2427,21 +3019,31 @@
 
         async function saveTransaction(event) {
             event.preventDefault();
+            const idVal = document.getElementById('txFormId').value;
+            const id = idVal ? parseInt(idVal) : null;
             const date = document.getElementById('txDate').value;
             const category = document.getElementById('txCategory').value;
-            const amount = document.getElementById('txAmount').value;
+            const rawAmount = parseFloat(document.getElementById('txAmount').value) || 0;
+            const type = document.getElementById('txType').value;
             const account = document.getElementById('txAccount').value;
             const note = document.getElementById('txNote').value;
+
+            // Automatically manage positive/negative signs based on Type
+            let amount = Math.abs(rawAmount);
+            if (type === 'Expense' || type === 'Savings') {
+                amount = -amount;
+            }
 
             const res = await fetch('/api/transactions', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ date, category, amount, account, note })
+                body: JSON.stringify({ id, date, category, amount, type, account, note })
             });
             const data = await res.json();
             if (data.success) {
                 closeModal('transactionModal');
                 document.getElementById('transactionForm').reset();
+                document.getElementById('txFormId').value = '';
                 // reload
                 loadTransactionsData();
                 loadDashboardData();
@@ -2450,6 +3052,185 @@
             } else {
                 alert(data.error);
             }
+        }
+
+        function openAddTransactionModal() {
+            document.getElementById('transactionForm').reset();
+            document.getElementById('txFormId').value = '';
+            document.getElementById('txType').value = 'Expense';
+            const now = new Date();
+            document.getElementById('txDate').value = now.toISOString().split('T')[0];
+            document.getElementById('transactionModalTitle').innerText = "Add New Transaction";
+            openModal('transactionModal');
+        }
+
+        function openEditTransactionModal(id) {
+            const transactions = getDb('sf_transactions');
+            const tx = transactions.find(t => t.id === id);
+            if (!tx) return;
+            
+            document.getElementById('txFormId').value = tx.id;
+            document.getElementById('txDate').value = tx.date;
+            
+            // Deduce type for fallback
+            const deducedType = tx.type || (tx.amount > 0 ? 'Income' : (['Investments', 'Savings', 'SIP', 'RD', 'Mutual Fund'].includes(tx.category) ? 'Savings' : 'Expense'));
+            document.getElementById('txType').value = deducedType;
+            
+            document.getElementById('txCategory').value = tx.category;
+            document.getElementById('txAmount').value = Math.abs(tx.amount);
+            document.getElementById('txAccount').value = tx.account;
+            document.getElementById('txNote').value = tx.note || '';
+            
+            document.getElementById('transactionModalTitle').innerText = "Edit Transaction";
+            openModal('transactionModal');
+        }
+
+        async function showCalculationModal(type) {
+            const month = document.getElementById('dashboardMonth').value;
+            const res = await fetch(`/api/dashboard?month=${month}`);
+            const data = await res.json();
+            const metrics = data.metrics;
+            
+            const titleEl = document.getElementById('calcModalTitle');
+            const formulaEl = document.getElementById('calcModalFormula');
+            const stepsEl = document.getElementById('calcModalSteps');
+            const dataTitleEl = document.getElementById('calcModalDataTitle');
+            const tbody = document.getElementById('calcModalTableBody');
+            
+            tbody.innerHTML = '';
+            
+            const txRes = await fetch(`/api/transactions?month=${month}&limit=1000`);
+            const txData = await txRes.json();
+            const transactions = txData.transactions || [];
+            
+            if (type === 'income') {
+                titleEl.innerText = "Monthly Income Calculation";
+                formulaEl.innerText = "Monthly Income = Sum of all transactions with Type = Income";
+                
+                const contributing = transactions.filter(t => t.type === 'Income' || (!t.type && t.amount > 0));
+                let stepHtml = `For <strong>${month}</strong>, the contributing incomes are:<br><br>`;
+                let total = 0;
+                
+                if (contributing.length === 0) {
+                    stepHtml += "No income transactions recorded for this month.";
+                } else {
+                    contributing.forEach(t => {
+                        total += t.amount;
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td style="padding: 8px;">${t.date}</td>
+                            <td style="padding: 8px;"><span class="metric-badge" style="background: rgba(255,255,255,0.05); color: #fff;">${t.category}</span></td>
+                            <td style="padding: 8px;">${t.account}</td>
+                            <td style="padding: 8px;">${t.note || '-'}</td>
+                            <td style="padding: 8px; text-align: right; color: var(--success);">+₹${formatNumber(t.amount)}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    stepHtml += `Sum of Incomes: <strong>₹${formatNumber(total)}</strong>`;
+                }
+                stepsEl.innerHTML = stepHtml;
+                dataTitleEl.innerText = `Contributing Income Records (${contributing.length})`;
+                
+            } else if (type === 'expense') {
+                titleEl.innerText = "Monthly Expenses Calculation";
+                formulaEl.innerText = "Monthly Expenses = Sum of all transactions with Type = Expense";
+                
+                const contributing = transactions.filter(t => t.type === 'Expense' || (!t.type && t.amount < 0 && !['Investments', 'Savings', 'SIP', 'RD', 'Mutual Fund'].includes(t.category)));
+                let stepHtml = `For <strong>${month}</strong>, the contributing expenses are:<br><br>`;
+                let total = 0;
+                
+                if (contributing.length === 0) {
+                    stepHtml += "No expense transactions recorded for this month.";
+                } else {
+                    contributing.forEach(t => {
+                        const absAmt = Math.abs(t.amount);
+                        total += absAmt;
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td style="padding: 8px;">${t.date}</td>
+                            <td style="padding: 8px;"><span class="metric-badge" style="background: rgba(255,255,255,0.05); color: #fff;">${t.category}</span></td>
+                            <td style="padding: 8px;">${t.account}</td>
+                            <td style="padding: 8px;">${t.note || '-'}</td>
+                            <td style="padding: 8px; text-align: right; color: var(--danger);">-₹${formatNumber(absAmt)}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    stepHtml += `Sum of Expenses: <strong>₹${formatNumber(total)}</strong>`;
+                }
+                stepsEl.innerHTML = stepHtml;
+                dataTitleEl.innerText = `Contributing Expense Records (${contributing.length})`;
+                
+            } else if (type === 'savings') {
+                titleEl.innerText = "Monthly Savings Rate Calculation";
+                formulaEl.innerText = "Savings Rate = (Total Savings / Total Income) * 100";
+                
+                const inc = metrics.total_income;
+                const rate = metrics.savings_rate;
+                
+                const contributingSavings = transactions.filter(t => t.type === 'Savings' || (!t.type && t.amount < 0 && ['Investments', 'Savings', 'SIP', 'RD', 'Mutual Fund'].includes(t.category)));
+                let totalSav = 0;
+                contributingSavings.forEach(t => totalSav += Math.abs(t.amount));
+                
+                let stepHtml = `
+                    For <strong>${month}</strong>:<br>
+                    • Total Income: <strong>₹${formatNumber(inc)}</strong><br>
+                    • Total Savings: <strong>₹${formatNumber(totalSav)}</strong><br><br>
+                    <strong>Calculation:</strong><br>
+                    ($${formatNumber(totalSav)} / $${formatNumber(inc)}) * 100 = <strong>${rate.toFixed(2)}%</strong>
+                `.replace(/\$/g, '₹');
+                
+                stepsEl.innerHTML = stepHtml;
+                dataTitleEl.innerText = `Contributing Savings Records (${contributingSavings.length})`;
+                
+                contributingSavings.forEach(t => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="padding: 8px;">${t.date}</td>
+                        <td style="padding: 8px;"><span class="metric-badge" style="background: rgba(255,255,255,0.05); color: #fff;">${t.category}</span></td>
+                        <td style="padding: 8px;">${t.account}</td>
+                        <td style="padding: 8px;">${t.note || '-'}</td>
+                        <td style="padding: 8px; text-align: right; color: #60a5fa;">₹${formatNumber(Math.abs(t.amount))}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                
+            } else if (type === 'networth') {
+                titleEl.innerText = "Current Net Worth Calculation";
+                formulaEl.innerText = "Net Worth = Total Assets - Total Liabilities";
+                
+                const assets = metrics.total_assets;
+                const liabilities = metrics.total_liabilities;
+                const net = metrics.net_worth;
+                
+                let stepHtml = `
+                    For <strong>${month}</strong>:<br>
+                    • Total Assets: <strong>₹${formatNumber(assets)}</strong> (cumulative transactions sum)<br>
+                    • Total Liabilities (Outstanding Loan Principal): <strong>₹${formatNumber(liabilities)}</strong><br><br>
+                    <strong>Calculation:</strong><br>
+                    $${formatNumber(assets)} - $${formatNumber(liabilities)} = <strong>₹${formatNumber(net)}</strong>
+                `.replace(/\$/g, '₹');
+                
+                stepsEl.innerHTML = stepHtml;
+                dataTitleEl.innerText = "Active Loans & Liabilities";
+                
+                const loanRes = await fetch('/api/loans');
+                const loans = await loanRes.json();
+                
+                loans.forEach(l => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="padding: 8px;">${l.start_date}</td>
+                        <td style="padding: 8px;"><span class="metric-badge" style="background: rgba(255,255,255,0.05); color: #fff;">Home Loan</span></td>
+                        <td style="padding: 8px;">Bank</td>
+                        <td style="padding: 8px;">${l.name}</td>
+                        <td style="padding: 8px; text-align: right; color: var(--danger);">Outstanding: ₹${formatNumber(liabilities)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+            
+            openModal('calculationModal');
+            lucide.createIcons();
         }
 
         let parsedSummaryTransactions = [];
@@ -2665,8 +3446,9 @@
                     <td>${i.start_date}</td>
                     <td>${matDateStr}</td>
                     <td style="text-align: right;" class="amount-text amount-income">₹${formatNumber(totalVal)}</td>
-                    <td style="text-align: center;">
-                        <button class="modal-close" onclick="deleteInvestment(${i.id})" style="color: var(--danger);"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i></button>
+                    <td style="text-align: center; white-space: nowrap;">
+                        <button class="modal-close" onclick="openEditInvestmentModal(${i.id})" style="color: var(--primary); margin-right: 8px; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; padding: 4px;"><i data-lucide="edit-3" style="width: 15px; height: 15px;"></i></button>
+                        <button class="modal-close" onclick="deleteInvestment(${i.id})" style="color: var(--danger); display: inline-flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; padding: 4px;"><i data-lucide="trash-2" style="width: 15px; height: 15px;"></i></button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -2676,26 +3458,56 @@
 
         async function saveInvestment(event) {
             event.preventDefault();
+            const idVal = document.getElementById('invFormId').value;
+            const id = idVal ? parseInt(idVal) : null;
             const name = document.getElementById('invName').value;
             const type = document.getElementById('invType').value;
-            const monthly_contribution = document.getElementById('invMonthly').value;
-            const principal_amount = document.getElementById('invPrincipal').value;
-            const interest_rate = document.getElementById('invRate').value;
+            const monthly_contribution = parseFloat(document.getElementById('invMonthly').value) || 0;
+            const principal_amount = parseFloat(document.getElementById('invPrincipal').value) || 0;
+            const interest_rate = parseFloat(document.getElementById('invRate').value) || 0;
             const start_date = document.getElementById('invStartDate').value;
-            const duration_months = document.getElementById('invDuration').value;
+            const duration_months = parseInt(document.getElementById('invDuration').value) || 0;
 
             const res = await fetch('/api/investments', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, type, monthly_contribution, principal_amount, interest_rate, start_date, duration_months })
+                body: JSON.stringify({ id, name, type, monthly_contribution, principal_amount, interest_rate, start_date, duration_months })
             });
             const data = await res.json();
             if (data.success) {
                 closeModal('investmentModal');
                 document.getElementById('investmentForm').reset();
+                document.getElementById('invFormId').value = '';
                 loadInvestmentsData();
                 loadDashboardData();
             }
+        }
+
+        function openAddInvestmentModal() {
+            document.getElementById('investmentForm').reset();
+            document.getElementById('invFormId').value = '';
+            const now = new Date();
+            document.getElementById('invStartDate').value = now.toISOString().split('T')[0];
+            document.getElementById('investmentModalTitle').innerText = "Add Investment Portfolio";
+            openModal('investmentModal');
+        }
+
+        function openEditInvestmentModal(id) {
+            const investments = getDb('sf_investments');
+            const inv = investments.find(i => i.id === id);
+            if (!inv) return;
+            
+            document.getElementById('invFormId').value = inv.id;
+            document.getElementById('invName').value = inv.name;
+            document.getElementById('invType').value = inv.type;
+            document.getElementById('invMonthly').value = inv.monthly_contribution;
+            document.getElementById('invPrincipal').value = inv.principal_amount;
+            document.getElementById('invRate').value = inv.interest_rate;
+            document.getElementById('invStartDate').value = inv.start_date;
+            document.getElementById('invDuration').value = inv.duration_months;
+            
+            document.getElementById('investmentModalTitle').innerText = "Edit Investment Portfolio";
+            openModal('investmentModal');
         }
 
         async function deleteInvestment(id) {
@@ -2754,22 +3566,64 @@
         async function loadLoansData() {
             const res = await fetch('/api/loans');
             const loans = await res.json();
-            if (loans.length === 0) return;
             
-            // Assume 1st loan (SBI Home Loan)
-            const activeLoan = loans[0];
-            currentActiveLoan = activeLoan;
+            const noLoanEl = document.getElementById('noLoanMessage');
+            const loanContentEl = document.getElementById('loanContentWrapper');
+            const editBtnText = document.getElementById('editLoanBtnText');
+            const prepayBtn = document.getElementById('btnRecordPrepayment');
+            const deleteBtn = document.getElementById('btnDeleteLoan');
+            const selector = document.getElementById('activeLoanSelector');
             
-            document.getElementById('loanTitleDisplay').innerText = `${activeLoan.name} Tracker`;
+            if (loans.length === 0) {
+                currentActiveLoan = null;
+                document.getElementById('loanTitleDisplay').innerText = "No Loans Tracked";
+                if (selector) selector.style.display = 'none';
+                if (noLoanEl) noLoanEl.style.display = 'block';
+                if (loanContentEl) loanContentEl.style.display = 'none';
+                if (editBtnText) editBtnText.innerText = "Add Loan Details";
+                if (prepayBtn) prepayBtn.style.display = 'none';
+                if (deleteBtn) deleteBtn.style.display = 'none';
+                return;
+            }
             
-            // Get detailed schedule
-            const scheduleRes = await fetch(`/api/loans/${activeLoan.id}/schedule`);
+            if (noLoanEl) noLoanEl.style.display = 'none';
+            if (loanContentEl) loanContentEl.style.display = '';
+            if (editBtnText) editBtnText.innerText = "Edit Details";
+            if (prepayBtn) prepayBtn.style.display = '';
+            if (deleteBtn) deleteBtn.style.display = '';
+            
+            if (selector) {
+                selector.style.display = '';
+                selector.innerHTML = '';
+                loans.forEach(l => {
+                    const opt = document.createElement('option');
+                    opt.value = l.id;
+                    opt.text = l.name;
+                    if (currentActiveLoan && l.id === currentActiveLoan.id) {
+                        opt.selected = true;
+                    }
+                    selector.appendChild(opt);
+                });
+            }
+            
+            if (!currentActiveLoan || !loans.some(l => l.id === currentActiveLoan.id)) {
+                currentActiveLoan = loans[0];
+                if (selector) selector.value = currentActiveLoan.id;
+            }
+            
+            document.getElementById('loanTitleDisplay').innerText = '';
+            loadActiveLoanDetails();
+        }
+
+        async function loadActiveLoanDetails() {
+            if (!currentActiveLoan) return;
+            
+            const scheduleRes = await fetch(`/api/loans/${currentActiveLoan.id}/schedule`);
             const schedData = await scheduleRes.json();
             
-            // Populate metrics
-            document.getElementById('loanPrincipal').innerText = `₹${formatNumber(activeLoan.principal_amount)}`;
-            document.getElementById('loanRate').innerText = `${activeLoan.interest_rate}%`;
-            document.getElementById('loanEmi').innerText = `₹${formatNumber(activeLoan.emi_amount)}`;
+            document.getElementById('loanPrincipal').innerText = `₹${formatNumber(currentActiveLoan.principal_amount)}`;
+            document.getElementById('loanRate').innerText = `${currentActiveLoan.interest_rate}%`;
+            document.getElementById('loanEmi').innerText = `₹${formatNumber(currentActiveLoan.emi_amount)}`;
             
             const totalPrepay = schedData.summary.total_prepayments;
             document.getElementById('loanPrepayments').innerText = `₹${formatNumber(totalPrepay)}`;
@@ -2780,7 +3634,6 @@
             const savedInterest = schedData.summary.saving_interest_estimated;
             document.getElementById('loanSavedInterest').innerText = `₹${formatNumber(Math.max(0, savedInterest))}`;
             
-            // Populate table schedule
             const tbody = document.getElementById('loanScheduleBody');
             tbody.innerHTML = '';
             
@@ -2798,10 +3651,73 @@
             });
             
             document.getElementById('loanScheduleTitle').innerText = `Months 1 to ${schedData.schedule.length}`;
+            lucide.createIcons();
+        }
+
+        function changeActiveLoan() {
+            const id = parseInt(document.getElementById('activeLoanSelector').value);
+            const loans = getDb('sf_loans');
+            const loan = loans.find(l => l.id === id);
+            if (loan) {
+                currentActiveLoan = loan;
+                loadActiveLoanDetails();
+            }
+        }
+
+        function openAddNewLoanModal() {
+            document.getElementById('loanFormId').value = "";
+            document.getElementById('loanFormName').value = "New Loan";
+            document.getElementById('loanFormPrincipal').value = "";
+            document.getElementById('loanFormRate').value = "";
+            document.getElementById('loanFormEmi').value = "";
+            document.getElementById('loanFormTenure').value = "";
+            document.getElementById('loanFormStartDate').value = new Date().toISOString().split('T')[0];
+            updateCalculatedEmi();
+            openModal('loanModal');
+        }
+
+        async function deleteActiveLoan() {
+            if (!currentActiveLoan) return;
+            if (confirm(`Are you sure you want to delete the loan "${currentActiveLoan.name}"? This will delete all its prepayments too.`)) {
+                const res = await fetch(`/api/loans/${currentActiveLoan.id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    currentActiveLoan = null;
+                    await loadLoansData();
+                    await loadDashboardData();
+                }
+            }
+        }
+
+        function updateCalculatedEmi() {
+            const principal = parseFloat(document.getElementById('loanFormPrincipal').value) || 0;
+            const rate = parseFloat(document.getElementById('loanFormRate').value) || 0;
+            const tenure = parseInt(document.getElementById('loanFormTenure').value) || 0;
+            
+            if (principal > 0 && rate > 0 && tenure > 0) {
+                const monthlyRate = (rate / 12) / 100;
+                const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenure)) / (Math.pow(1 + monthlyRate, tenure) - 1);
+                document.getElementById('loanFormEmi').value = Math.round(emi);
+            } else if (principal > 0 && tenure > 0) {
+                document.getElementById('loanFormEmi').value = Math.round(principal / tenure);
+            } else {
+                document.getElementById('loanFormEmi').value = '';
+            }
         }
 
         function openEditLoanModal() {
-            if (!currentActiveLoan) return;
+            if (!currentActiveLoan) {
+                document.getElementById('loanFormId').value = "";
+                document.getElementById('loanFormName').value = "SBI Home Loan";
+                document.getElementById('loanFormPrincipal').value = "";
+                document.getElementById('loanFormRate').value = "";
+                document.getElementById('loanFormEmi').value = "";
+                document.getElementById('loanFormTenure').value = "";
+                document.getElementById('loanFormStartDate').value = new Date().toISOString().split('T')[0];
+                updateCalculatedEmi();
+                openModal('loanModal');
+                return;
+            }
             document.getElementById('loanFormId').value = currentActiveLoan.id;
             document.getElementById('loanFormName').value = currentActiveLoan.name;
             document.getElementById('loanFormPrincipal').value = currentActiveLoan.principal_amount;
@@ -2809,12 +3725,14 @@
             document.getElementById('loanFormEmi').value = currentActiveLoan.emi_amount;
             document.getElementById('loanFormTenure').value = currentActiveLoan.tenure_months;
             document.getElementById('loanFormStartDate').value = currentActiveLoan.start_date;
+            updateCalculatedEmi();
             openModal('loanModal');
         }
 
         async function saveLoan(event) {
             event.preventDefault();
-            const id = parseInt(document.getElementById('loanFormId').value);
+            const idVal = document.getElementById('loanFormId').value;
+            const id = idVal ? parseInt(idVal) : null;
             const name = document.getElementById('loanFormName').value;
             const principal_amount = parseFloat(document.getElementById('loanFormPrincipal').value);
             const interest_rate = parseFloat(document.getElementById('loanFormRate').value);
@@ -2842,12 +3760,12 @@
             const date = document.getElementById('prepayDate').value;
             const amount = document.getElementById('prepayAmount').value;
 
-            // Get first loan ID
-            const loansRes = await fetch('/api/loans');
-            const loans = await loansRes.json();
-            if (loans.length === 0) return;
+            if (!currentActiveLoan) {
+                alert("No active loan found to apply prepayment to. Please configure a loan first!");
+                return;
+            }
 
-            const res = await fetch(`/api/loans/${loans[0].id}/prepay`, {
+            const res = await fetch(`/api/loans/${currentActiveLoan.id}/prepay`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ date, amount })
@@ -2858,6 +3776,8 @@
                 document.getElementById('prepaymentForm').reset();
                 loadLoansData();
                 loadDashboardData();
+            } else {
+                alert(data.error || "Failed to record prepayment");
             }
         }
 
@@ -2870,50 +3790,61 @@
             const grid = document.getElementById('budgetsGrid');
             grid.innerHTML = '';
             
-            // Sort budgets by category name
-            budgets.sort((a,b) => a.category.localeCompare(b.category));
+            // Sort budgets by highest amounts spent at top (actual descending)
+            budgets.sort((a,b) => b.actual - a.actual);
             
             budgets.forEach(b => {
                 const pct = b.budget > 0 ? (b.actual / b.budget) * 100 : 0;
                 
                 // Color configuration based on percentage
-                let progressClass = '';
                 let statusText = 'Safe';
                 let statusColor = 'var(--success)';
                 
                 if (pct >= 100) {
-                    progressClass = 'danger';
                     statusText = 'Limit Exceeded';
                     statusColor = 'var(--danger)';
                 } else if (pct >= 85) {
-                    progressClass = 'warning';
                     statusText = 'Warning Level';
                     statusColor = 'var(--warning)';
                 }
                 
                 const card = document.createElement('div');
                 card.className = 'budget-progress-card';
+                card.style.position = 'relative';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'column';
+                card.style.alignItems = 'center';
+                card.style.justifyContent = 'center';
+                card.style.gap = '14px';
+                card.style.padding = '24px 16px';
+                card.style.borderRadius = '16px';
+                card.style.aspectRatio = '1 / 1';
+                card.style.textAlign = 'center';
+                
                 card.innerHTML = `
-                    <div class="budget-header">
-                        <div class="budget-title">
-                            <h4>${b.category}</h4>
-                            <p style="color: ${statusColor}; font-weight: 600;">${statusText}</p>
-                        </div>
-                        <div class="budget-values">
-                            <div class="actual">₹${formatNumber(b.actual)}</div>
-                            <div class="limit">of ₹${formatNumber(b.budget)}</div>
-                        </div>
+                    <!-- Edit Action (Absolute Positioned) -->
+                    <button class="sidebar-btn" style="position: absolute; top: 12px; right: 12px; width: auto; padding: 6px; font-size: 10px; border-radius: 6px; margin: 0; border: 1px solid var(--border-color); background: rgba(255,255,255,0.02); display: inline-flex; align-items: center; justify-content: center;" onclick="openBudgetModal('${b.category}', ${b.budget})" title="Adjust Budget">
+                        <i data-lucide="edit-3" style="width: 12px; height: 12px;"></i>
+                    </button>
+                    
+                    <!-- Circular progress (60px) -->
+                    <div style="position: relative; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="60" height="60" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3" />
+                            <circle cx="18" cy="18" r="15.915" fill="none" stroke="${statusColor}" stroke-dasharray="${Math.min(100, pct)} 100" stroke-width="3" stroke-linecap="round" transform="rotate(-90 18 18)" />
+                        </svg>
+                        <span style="position: absolute; font-size: 11px; font-weight: 700; color: #fff;">${Math.round(pct)}%</span>
                     </div>
-                    <div class="progress-bar-container">
-                        <div class="progress-bar-fill ${progressClass}" style="width: ${Math.min(100, pct)}%"></div>
+                    
+                    <!-- Text Details -->
+                    <div style="width: 100%; min-width: 0;">
+                        <h4 style="font-size: 14px; font-weight: 600; color: #fff; margin: 0 0 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${b.category}">${b.category}</h4>
+                        <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px;">₹${formatNumber(b.actual)}</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">budget: ₹${formatNumber(b.budget)}</div>
                     </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                        <span class="budget-status" style="color: var(--text-secondary);">${Math.round(pct)}% Consumed</span>
-                        <button class="sidebar-btn" style="width: auto; padding: 4px 10px; font-size: 11px;" onclick="openBudgetModal('${b.category}', ${b.budget})">
-                            <i data-lucide="edit-3" style="width: 12px; height: 12px;"></i>
-                            <span>Adjust</span>
-                        </button>
-                    </div>
+                    
+                    <!-- Status Badge -->
+                    <span class="metric-badge" style="background: ${statusColor}1A; color: ${statusColor}; font-size: 10px; font-weight: 600; padding: 4px 8px; border-radius: 6px;">${statusText}</span>
                 `;
                 grid.appendChild(card);
             });
