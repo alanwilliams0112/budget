@@ -1443,7 +1443,20 @@
                 localStorage.setItem(key, JSON.stringify(defaultVal));
                 return defaultVal;
             }
-            return JSON.parse(val);
+            let parsed = JSON.parse(val);
+            if (key === 'sf_transactions' && Array.isArray(parsed)) {
+                let fixed = false;
+                parsed.forEach(t => {
+                    if (typeof t.amount === 'string') {
+                        t.amount = parseFloat(t.amount || 0);
+                        fixed = true;
+                    }
+                });
+                if (fixed) {
+                    localStorage.setItem(key, JSON.stringify(parsed));
+                }
+            }
+            return parsed;
         }
         function setDb(key, val) {
             localStorage.setItem(key, JSON.stringify(val));
@@ -1859,32 +1872,48 @@
             if (path === '/api/transactions' && method === 'GET') {
                 const month = params.get('month');
                 const page = parseInt(params.get('page') || '1');
+                const limit = parseInt(params.get('limit') || '12');
                 const search = (params.get('search') || '').toLowerCase();
+                const category = params.get('category') || '';
+                const account = params.get('account') || '';
                 
                 const transactions = getDb('sf_transactions');
-                let filtered = transactions.filter(t => t.date.startsWith(month));
+                let filtered = [...transactions];
+                
+                if (month) {
+                    filtered = filtered.filter(t => t.date.startsWith(month));
+                }
                 if (search) {
                     filtered = filtered.filter(t => 
-                        t.category.toLowerCase().includes(search) || 
+                        (t.category && t.category.toLowerCase().includes(search)) || 
                         (t.note && t.note.toLowerCase().includes(search))
                     );
+                }
+                if (category) {
+                    filtered = filtered.filter(t => t.category === category);
+                }
+                if (account) {
+                    filtered = filtered.filter(t => t.account === account);
                 }
                 
                 filtered.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
                 
-                const pageSize = 15;
-                const start = (page - 1) * pageSize;
-                const end = start + pageSize;
+                const start = (page - 1) * limit;
+                const end = start + limit;
                 const paged = filtered.slice(start, end);
                 
                 return {
                     transactions: paged,
-                    total_pages: Math.ceil(filtered.length / pageSize)
+                    total: filtered.length,
+                    page: page,
+                    limit: limit,
+                    pages: Math.ceil(filtered.length / limit)
                 };
             }
 
             // --- POST /api/transactions ---
             if (path === '/api/transactions' && method === 'POST') {
+                body.amount = parseFloat(body.amount || 0);
                 const transactions = getDb('sf_transactions');
                 if (body.id) {
                     const idx = transactions.findIndex(t => t.id === body.id);
